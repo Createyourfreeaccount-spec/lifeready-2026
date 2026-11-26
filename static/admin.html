@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | LifeReady 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #ffffff;
+      color: #1f2937;
+      padding: 30px 5%;
+      line-height: 1.5;
+    }
+
+    /* header area */
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .admin-header h1 {
+      font-size: 22px;
+      color: #111827;
+    }
+
+    .back-btn {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .back-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* search bar and count */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 300px;
+      max-width: 100%;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #1d4ed8;
+    }
+
+    .count-tag {
+      font-size: 14px;
+      color: #4b5563;
+      font-weight: 600;
+    }
+
+    /* table */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    thead th {
+      background-color: #f9fafb;
+      padding: 11px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      color: #374151;
+      font-weight: 700;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    tbody tr:hover {
+      background-color: #f9fafb;
+    }
+
+    /* delete button */
+    .btn-del {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-del:hover {
+      background-color: #b91c1c;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 24px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-header">
+    <h1>LifeReady 2026 - Admin Panel</h1>
+    <a href="/" class="back-btn">&larr; Back to Website</a>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="search-box" class="search-input" placeholder="Search by name or email...">
+    <span id="total-count" class="count-tag">Total: 0 participants</span>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Year Level</th>
+          <th>Workshop</th>
+          <th>Date Registered</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="table-data">
+        <!-- data from database gets added here -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const tableData = document.getElementById("table-data");
+    const searchBox = document.getElementById("search-box");
+    const totalCount = document.getElementById("total-count");
+
+    // fetch registrations from backend
+    async function loadData(search = "") {
+      try {
+        const res = await fetch("/api/registrations?search=" + encodeURIComponent(search));
+        const list = await res.json();
+
+        totalCount.textContent = "Total: " + list.length + " participants";
+        tableData.innerHTML = "";
+
+        if (list.length === 0) {
+          tableData.innerHTML = '<tr><td colspan="7" class="no-data">No registrations found.</td></tr>';
+          return;
+        }
+
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          const tr = document.createElement("tr");
+
+          tr.innerHTML = `
+            <td>#${item.id}</td>
+            <td>${item.name}</td>
+            <td>${item.email}</td>
+            <td>${item.grade}</td>
+            <td>${item.workshop}</td>
+            <td>${item.submitted_at}</td>
+            <td><button class="btn-del" data-id="${item.id}">Delete</button></td>
+          `;
+
+          // add delete event to the button
+          const delBtn = tr.querySelector(".btn-del");
+          delBtn.addEventListener("click", function () {
+            deleteUser(item.id, item.name);
+          });
+
+          tableData.appendChild(tr);
+        }
+      } catch (err) {
+        console.log("Error loading registrations:", err);
+      }
+    }
+
+    // delete a user by id
+    async function deleteUser(id, name) {
+      if (!confirm("Remove " + name + " from registration list?")) {
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/registrations/" + id, { method: "DELETE" });
+        if (res.ok) {
+          loadData(searchBox.value.trim());
+        } else {
+          alert("Could not delete record.");
+        }
+      } catch (err) {
+        alert("Server connection error.");
+      }
+    }
+
+    // live search as user types
+    searchBox.addEventListener("input", function (e) {
+      loadData(e.target.value.trim());
+    });
+
+    // run on page load
+    loadData();
+  </script>
+</body>
+</html>

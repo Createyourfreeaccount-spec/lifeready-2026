@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+pg8000
+python-dotenv
