@@ -1,5 +1,5 @@
 // countdown timer to event date
-const eventDate = new Date("December 19, 2026 08:30:00").getTime();
+const eventDate = new Date("December 2, 2026 11:00:00").getTime();
 let timer;
 
 function formatNumber(num) {
