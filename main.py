@@ -11,7 +11,7 @@ load_dotenv()
 
 app = FastAPI(title="LifeReady 2026 API")
 
-# Helper to connect to Postgres using DATABASE_URL from .env
+# helper to connect to Postgres using DATABASE_URL from .env
 def get_db():
     db_url = os.getenv("DATABASE_URL")
     if not db_url:
@@ -28,18 +28,18 @@ def get_db():
         ssl_context=use_ssl
     )
 
-# Pydantic schema for form data validation
+# data validation
 class RegistrationSchema(BaseModel):
     full_name: str
     email: str
     year_status: str
     workshop_id: int
 
-# Get live workshop seat counts (Max 50 - current count)
+# get live workshop seat counts 
 @app.get("/api/workshops")
 def get_workshops():
     conn = get_db()
-    # Left join counts how many students are in each workshop
+    # counts how many students are in each workshop
     query = """
         SELECT w.id, w.title, w.schedule_time, w.max_seats,
                COUNT(r.id) AS registered_count
@@ -66,7 +66,7 @@ def get_workshops():
     return result
 
 
-# Register a student
+# register a student
 @app.post("/api/register")
 def register_student(data: RegistrationSchema):
     conn = get_db()
@@ -104,7 +104,7 @@ def register_student(data: RegistrationSchema):
         raise HTTPException(status_code=500, detail="Database error occurred.")
 
 
-# Get all registrations 
+# get all registrations 
 @app.get("/api/registrations")
 def get_registrations(search: str = ""):
     conn = get_db()
@@ -142,7 +142,7 @@ def get_registrations(search: str = ""):
     ]
 
 
-# Delete registration by ID (for Admin Dashboard)
+# felete registration by ID 
 @app.delete("/api/registrations/{reg_id}")
 def delete_registration(reg_id: int):
     conn = get_db()
@@ -151,5 +151,4 @@ def delete_registration(reg_id: int):
     return {"message": "Registration deleted successfully."}
 
 
-# Mount static folder at root so style.css, script.js, and admin.html work directly
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
