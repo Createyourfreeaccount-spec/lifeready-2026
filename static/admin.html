@@ -19,7 +19,7 @@
       line-height: 1.5;
     }
 
-    /* header area */
+    /* header */
     .admin-header {
       display: flex;
       justify-content: space-between;
@@ -27,11 +27,19 @@
       border-bottom: 1px solid #e5e7eb;
       padding-bottom: 16px;
       margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .admin-header h1 {
       font-size: 22px;
       color: #111827;
+    }
+
+    .header-links {
+      display: flex;
+      gap: 14px;
+      align-items: center;
     }
 
     .back-btn {
@@ -45,7 +53,58 @@
       text-decoration: underline;
     }
 
-    /* search bar and count */
+    .btn-lock {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* passcode gate */
+    #login-box {
+      max-width: 380px;
+      margin: 60px auto;
+      padding: 24px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background-color: #f9fafb;
+    }
+
+    #login-box h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    #login-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    #login-box button {
+      width: 100%;
+      padding: 10px;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #login-error {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    /* controls */
     .controls {
       display: flex;
       justify-content: space-between;
@@ -55,18 +114,24 @@
       flex-wrap: wrap;
     }
 
-    .search-input {
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input,
+    .filter-select {
       padding: 9px 12px;
       border: 1px solid #d1d5db;
       border-radius: 6px;
       font-size: 14px;
-      width: 300px;
-      max-width: 100%;
+      background-color: #ffffff;
     }
 
-    .search-input:focus {
-      outline: none;
-      border-color: #1d4ed8;
+    .search-input {
+      width: 260px;
+      max-width: 100%;
     }
 
     .count-tag {
@@ -106,15 +171,31 @@
       background-color: #f9fafb;
     }
 
-    /* delete button */
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-edit,
     .btn-del {
-      background-color: #dc2626;
-      color: #ffffff;
       border: none;
       padding: 5px 10px;
       border-radius: 4px;
       font-size: 12px;
       cursor: pointer;
+      color: #ffffff;
+    }
+
+    .btn-edit {
+      background-color: #1d4ed8;
+    }
+
+    .btn-edit:hover {
+      background-color: #1e40af;
+    }
+
+    .btn-del {
+      background-color: #dc2626;
     }
 
     .btn-del:hover {
@@ -126,50 +207,257 @@
       padding: 24px;
       color: #6b7280;
     }
+
+    /* edit modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background-color: #ffffff;
+      padding: 24px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .modal-box h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+
+    .modal-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .modal-box input,
+    .modal-box select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-save {
+      flex: 1;
+      padding: 10px;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 10px;
+      background-color: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    #edit-error {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
 
   <div class="admin-header">
     <h1>LifeReady 2026 - Admin Panel</h1>
-    <a href="/" class="back-btn">&larr; Back to Website</a>
+    <div class="header-links">
+      <button id="lock-btn" class="btn-lock" style="display: none;">Lock</button>
+      <a href="/" class="back-btn">&larr; Back to Website</a>
+    </div>
   </div>
 
-  <div class="controls">
-    <input type="text" id="search-box" class="search-input" placeholder="Search by name or email...">
-    <span id="total-count" class="count-tag">Total: 0 participants</span>
+  <!-- passcode screen -->
+  <div id="login-box">
+    <h2>Organizer Access</h2>
+    <form id="login-form">
+      <input type="password" id="passcode-input" placeholder="Enter admin passcode" required>
+      <button type="submit">Unlock Dashboard</button>
+      <p id="login-error"></p>
+    </form>
   </div>
 
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Year Level</th>
-          <th>Workshop</th>
-          <th>Date Registered</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="table-data">
-        <!-- data from database gets added here -->
-      </tbody>
-    </table>
+  <!-- dashboard -->
+  <div id="dashboard" style="display: none;">
+    <div class="controls">
+      <div class="filters">
+        <input type="text" id="search-box" class="search-input" placeholder="Search by name or email...">
+        <select id="filter-workshop" class="filter-select">
+          <option value="0">All Workshops</option>
+          <option value="1">1. First-Job Paperwork</option>
+          <option value="2">2. Peso &amp; Debt Survival</option>
+          <option value="3">3. SMS Spoofing &amp; Safety</option>
+          <option value="4">4. Emergencies &amp; Fixes</option>
+        </select>
+      </div>
+      <span id="total-count" class="count-tag">Total: 0 participants</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Year Level</th>
+            <th>Workshop</th>
+            <th>Date Registered</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="table-data"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- edit modal -->
+  <div id="edit-modal" class="modal-bg">
+    <div class="modal-box">
+      <h2>Edit Registration</h2>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id">
+
+        <label for="edit-name">Full Name</label>
+        <input type="text" id="edit-name" required>
+
+        <label for="edit-email">Email (@atena.edu.ph)</label>
+        <input type="email" id="edit-email" required>
+
+        <label for="edit-grade">Year Level</label>
+        <select id="edit-grade" required>
+          <option value="SHS">Senior High School</option>
+          <option value="Undergraduate">College (1st - 3rd Year)</option>
+          <option value="Graduating">Graduating / OJT</option>
+          <option value="Alumni">Fresh Graduate / Alumni</option>
+        </select>
+
+        <label for="edit-workshop">Workshop Track</label>
+        <select id="edit-workshop" required>
+          <option value="1">1. First-Job Paperwork &amp; Contract Traps</option>
+          <option value="2">2. Peso &amp; Debt Survival Lab</option>
+          <option value="3">3. SMS Spoofing &amp; E-Wallet Safety</option>
+          <option value="4">4. Everyday Emergencies &amp; Basic Home Fixes</option>
+        </select>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-save">Save</button>
+          <button type="button" id="cancel-edit" class="btn-cancel">Cancel</button>
+        </div>
+        <p id="edit-error"></p>
+      </form>
+    </div>
   </div>
 
   <script>
+    const loginBox = document.getElementById("login-box");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const dashboard = document.getElementById("dashboard");
+    const lockBtn = document.getElementById("lock-btn");
+
     const tableData = document.getElementById("table-data");
     const searchBox = document.getElementById("search-box");
+    const filterWorkshop = document.getElementById("filter-workshop");
     const totalCount = document.getElementById("total-count");
 
-    // fetch registrations from backend
-    async function loadData(search = "") {
-      try {
-        const res = await fetch("/api/registrations?search=" + encodeURIComponent(search));
-        const list = await res.json();
+    const editModal = document.getElementById("edit-modal");
+    const editForm = document.getElementById("edit-form");
+    const editError = document.getElementById("edit-error");
 
+    let adminPass = sessionStorage.getItem("admin_pass") || "";
+
+    function createCell(text) {
+      const td = document.createElement("td");
+      td.textContent = text; // prevents xss
+      return td;
+    }
+
+    function showDashboard() {
+      loginBox.style.display = "none";
+      dashboard.style.display = "block";
+      lockBtn.style.display = "inline-block";
+      loadData();
+    }
+
+    function lockDashboard() {
+      sessionStorage.removeItem("admin_pass");
+      adminPass = "";
+      dashboard.style.display = "none";
+      lockBtn.style.display = "none";
+      loginBox.style.display = "block";
+      document.getElementById("passcode-input").value = "";
+    }
+
+    // verify passcode with backend
+    loginForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const inputPass = document.getElementById("passcode-input").value;
+      loginError.textContent = "";
+
+      try {
+        const res = await fetch("/api/admin/verify", {
+          headers: { "X-Admin-Pass": inputPass }
+        });
+        if (res.ok) {
+          adminPass = inputPass;
+          sessionStorage.setItem("admin_pass", adminPass);
+          showDashboard();
+        } else {
+          loginError.textContent = "Wrong passcode.";
+        }
+      } catch (err) {
+        loginError.textContent = "Server connection error.";
+      }
+    });
+
+    lockBtn.addEventListener("click", lockDashboard);
+
+    // fetch filtered registrations
+    async function loadData() {
+      const search = searchBox.value.trim();
+      const workshopId = filterWorkshop.value;
+
+      try {
+        const url = "/api/registrations?search=" + encodeURIComponent(search) + "&workshop_id=" + workshopId;
+        const res = await fetch(url, {
+          headers: { "X-Admin-Pass": adminPass }
+        });
+
+        if (res.status === 401) {
+          lockDashboard();
+          return;
+        }
+
+        const list = await res.json();
         totalCount.textContent = "Total: " + list.length + " participants";
         tableData.innerHTML = "";
 
@@ -182,21 +470,35 @@
           const item = list[i];
           const tr = document.createElement("tr");
 
-          tr.innerHTML = `
-            <td>#${item.id}</td>
-            <td>${item.name}</td>
-            <td>${item.email}</td>
-            <td>${item.grade}</td>
-            <td>${item.workshop}</td>
-            <td>${item.submitted_at}</td>
-            <td><button class="btn-del" data-id="${item.id}">Delete</button></td>
-          `;
+          tr.appendChild(createCell("#" + item.id));
+          tr.appendChild(createCell(item.name));
+          tr.appendChild(createCell(item.email));
+          tr.appendChild(createCell(item.grade));
+          tr.appendChild(createCell(item.workshop));
+          tr.appendChild(createCell(item.submitted_at));
 
-          // add delete event to the button
-          const delBtn = tr.querySelector(".btn-del");
+          const actionTd = document.createElement("td");
+          const actionsDiv = document.createElement("div");
+          actionsDiv.className = "actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", function () {
+            openEditModal(item);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-del";
+          delBtn.textContent = "Delete";
           delBtn.addEventListener("click", function () {
             deleteUser(item.id, item.name);
           });
+
+          actionsDiv.appendChild(editBtn);
+          actionsDiv.appendChild(delBtn);
+          actionTd.appendChild(actionsDiv);
+          tr.appendChild(actionTd);
 
           tableData.appendChild(tr);
         }
@@ -205,16 +507,64 @@
       }
     }
 
-    // delete a user by id
-    async function deleteUser(id, name) {
-      if (!confirm("Remove " + name + " from registration list?")) {
-        return;
-      }
+    function openEditModal(item) {
+      document.getElementById("edit-id").value = item.id;
+      document.getElementById("edit-name").value = item.name;
+      document.getElementById("edit-email").value = item.email;
+      document.getElementById("edit-grade").value = item.grade;
+      document.getElementById("edit-workshop").value = item.workshop_id;
+      editError.textContent = "";
+      editModal.style.display = "flex";
+    }
+
+    document.getElementById("cancel-edit").addEventListener("click", function () {
+      editModal.style.display = "none";
+    });
+
+    editForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const id = document.getElementById("edit-id").value;
+      editError.textContent = "";
+
+      const payload = {
+        full_name: document.getElementById("edit-name").value.trim(),
+        email: document.getElementById("edit-email").value.trim().toLowerCase(),
+        year_status: document.getElementById("edit-grade").value,
+        workshop_id: parseInt(document.getElementById("edit-workshop").value)
+      };
 
       try {
-        const res = await fetch("/api/registrations/" + id, { method: "DELETE" });
+        const res = await fetch("/api/registrations/" + id, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Pass": adminPass
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
         if (res.ok) {
-          loadData(searchBox.value.trim());
+          editModal.style.display = "none";
+          loadData();
+        } else {
+          editError.textContent = result.detail || "Could not update.";
+        }
+      } catch (err) {
+        editError.textContent = "Server connection error.";
+      }
+    });
+
+    async function deleteUser(id, name) {
+      if (!confirm("Remove " + name + " from registration list?")) return;
+
+      try {
+        const res = await fetch("/api/registrations/" + id, {
+          method: "DELETE",
+          headers: { "X-Admin-Pass": adminPass }
+        });
+        if (res.ok) {
+          loadData();
         } else {
           alert("Could not delete record.");
         }
@@ -223,13 +573,13 @@
       }
     }
 
-    // live search as user types
-    searchBox.addEventListener("input", function (e) {
-      loadData(e.target.value.trim());
-    });
+    searchBox.addEventListener("input", loadData);
+    filterWorkshop.addEventListener("change", loadData);
 
-    // run on page load
-    loadData();
+    // auto unlock if passcode already saved
+    if (adminPass) {
+      showDashboard();
+    }
   </script>
 </body>
 </html>
