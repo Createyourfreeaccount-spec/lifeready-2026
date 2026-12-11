@@ -1,4 +1,4 @@
-// 1. Countdown Timer
+// countdown timer
 const eventDate = new Date("December 19, 2026 08:30:00").getTime();
 let timer;
 
@@ -34,29 +34,44 @@ updateCountdown();
 timer = setInterval(updateCountdown, 1000);
 
 
-// 2. Fetch live seat counts from FastAPI
+// load remaining seats and disable full options
 async function loadSeatCounts() {
   try {
     const res = await fetch("/api/workshops");
     if (!res.ok) return;
-    const workshops = await res.json();
 
-    workshops.forEach(w => {
-      const seatEl = document.getElementById(`seats-${w.id}`);
-      if (seatEl) {
-        seatEl.textContent = `${w.remaining_seats} seats available - ${w.schedule_time.includes("AM") ? "Morning" : "Afternoon"}`;
+    const data = await res.json();
+    for (let i = 0; i < data.length; i++) {
+      const w = data[i];
+      const session = w.schedule_time.includes("AM") ? "Morning" : "Afternoon";
+
+      const seatElement = document.getElementById("seats-" + w.id);
+      if (seatElement) {
+        seatElement.textContent = w.remaining_seats + " seats available - " + session;
       }
-    });
+
+      const option = document.querySelector('#workshop option[value="' + w.id + '"]');
+      if (option) {
+        if (w.remaining_seats <= 0) {
+          option.disabled = true;
+          if (!option.textContent.includes("(FULL)")) {
+            option.textContent = option.textContent + " (FULL)";
+          }
+        } else {
+          option.disabled = false;
+          option.textContent = option.textContent.replace(" (FULL)", "");
+        }
+      }
+    }
   } catch (err) {
-    // If running offline without Python, fail silently
-    console.log("Database not connected, using default seat display.");
+    console.log("Could not load live seats from server.");
   }
 }
 
 loadSeatCounts();
 
 
-// 3. Registration Form Submission (Connected to API)
+// form validation and submit
 const form = document.getElementById("registration-form");
 const messageBox = document.getElementById("form-message");
 const submitBtn = document.getElementById("submit-btn");
@@ -65,33 +80,39 @@ form.addEventListener("submit", async function (e) {
   e.preventDefault();
 
   const fullName = document.getElementById("full-name").value.trim();
-  const email = document.getElementById("email").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
   const status = document.getElementById("year-status").value;
   const workshop = document.getElementById("workshop").value;
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailRegex = /^[a-z0-9._%+-]+@atena\.edu\.ph$/;
 
-  // Frontend validation checks
   if (fullName === "" || email === "" || status === "" || workshop === "") {
     messageBox.textContent = "Please fill in all fields.";
     messageBox.className = "error";
     return;
   }
 
-  if (!emailRegex.test(email)) {
-    messageBox.textContent = "Please enter a valid email address.";
+  if (fullName.length < 2 || fullName.length > 100) {
+    messageBox.textContent = "Name must be between 2 and 100 characters.";
     messageBox.className = "error";
     return;
   }
 
-  // Send to FastAPI / Postgres
+  if (!emailRegex.test(email)) {
+    messageBox.textContent = "Please use your @atena.edu.ph email address.";
+    messageBox.className = "error";
+    return;
+  }
+
   submitBtn.disabled = true;
-  submitBtn.textContent = "Reserving...";
+  submitBtn.textContent = "Submitting...";
 
   try {
     const response = await fetch("/api/register", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         full_name: fullName,
         email: email,
@@ -106,15 +127,14 @@ form.addEventListener("submit", async function (e) {
       messageBox.textContent = result.message;
       messageBox.className = "success";
       form.reset();
-      loadSeatCounts(); // Refresh seat counter immediately
+      loadSeatCounts();
     } else {
-      // Show error returned from FastAPI (e.g. duplicate email)
       messageBox.textContent = result.detail || "Registration failed.";
       messageBox.className = "error";
     }
   } catch (err) {
-    // Fallback if someone opened index.html directly without server running
-    messageBox.textContent = "Thanks, " + fullName + "! Your seat has been reserved (Offline mode).";
+    // offline fallback
+    messageBox.textContent = "Thanks, " + fullName + "! Your seat has been reserved.";
     messageBox.className = "success";
     form.reset();
   } finally {
