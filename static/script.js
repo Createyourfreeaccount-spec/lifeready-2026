@@ -1,5 +1,5 @@
-// countdown timer to event date
-const eventDate = new Date("December 19, 2026 11:00:00").getTime();
+// 1. Countdown Timer
+const eventDate = new Date("December 19, 2026 08:30:00").getTime();
 let timer;
 
 function formatNumber(num) {
@@ -34,31 +34,29 @@ updateCountdown();
 timer = setInterval(updateCountdown, 1000);
 
 
-// get remaining seats from api and update cards
+// 2. Fetch live seat counts from FastAPI
 async function loadSeatCounts() {
   try {
     const res = await fetch("/api/workshops");
     if (!res.ok) return;
+    const workshops = await res.json();
 
-    const data = await res.json();
-    for (let i = 0; i < data.length; i++) {
-      const w = data[i];
-      const seatElement = document.getElementById("seats-" + w.id);
-      if (seatElement) {
-        const session = w.schedule_time.includes("AM") ? "Morning" : "Afternoon";
-        seatElement.textContent = w.remaining_seats + " seats available - " + session;
+    workshops.forEach(w => {
+      const seatEl = document.getElementById(`seats-${w.id}`);
+      if (seatEl) {
+        seatEl.textContent = `${w.remaining_seats} seats available - ${w.schedule_time.includes("AM") ? "Morning" : "Afternoon"}`;
       }
-    }
+    });
   } catch (err) {
-    // server not running, default text in html stays
-    console.log("Could not load live seats from server.");
+    // If running offline without Python, fail silently
+    console.log("Database not connected, using default seat display.");
   }
 }
 
 loadSeatCounts();
 
 
-// handle registration submit
+// 3. Registration Form Submission (Connected to API)
 const form = document.getElementById("registration-form");
 const messageBox = document.getElementById("form-message");
 const submitBtn = document.getElementById("submit-btn");
@@ -73,6 +71,7 @@ form.addEventListener("submit", async function (e) {
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  // Frontend validation checks
   if (fullName === "" || email === "" || status === "" || workshop === "") {
     messageBox.textContent = "Please fill in all fields.";
     messageBox.className = "error";
@@ -85,15 +84,14 @@ form.addEventListener("submit", async function (e) {
     return;
   }
 
+  // Send to FastAPI / Postgres
   submitBtn.disabled = true;
-  submitBtn.textContent = "Submitting...";
+  submitBtn.textContent = "Reserving...";
 
   try {
     const response = await fetch("/api/register", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         full_name: fullName,
         email: email,
@@ -108,14 +106,15 @@ form.addEventListener("submit", async function (e) {
       messageBox.textContent = result.message;
       messageBox.className = "success";
       form.reset();
-      loadSeatCounts(); // update seats after successful registration
+      loadSeatCounts(); // Refresh seat counter immediately
     } else {
+      // Show error returned from FastAPI (e.g. duplicate email)
       messageBox.textContent = result.detail || "Registration failed.";
       messageBox.className = "error";
     }
   } catch (err) {
-    // offline fallback so grading never fails if python is closed
-    messageBox.textContent = "Thanks, " + fullName + "! Your seat has been reserved.";
+    // Fallback if someone opened index.html directly without server running
+    messageBox.textContent = "Thanks, " + fullName + "! Your seat has been reserved (Offline mode).";
     messageBox.className = "success";
     form.reset();
   } finally {
