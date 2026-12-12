@@ -778,6 +778,15 @@ footer a:hover {
 /* stack layout on phones and tablets */
 
 @media (max-width: 768px) {
+  
+  #home {
+  grid-template-columns: 1fr;
+}
+
+.about-content {
+  grid-template-columns: 1fr;
+}
+  
   header {
     flex-direction: column;
     gap: 14px;
